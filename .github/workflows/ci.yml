@@ -10,8 +10,9 @@ permissions:
   contents: read
 
 jobs:
+  # The job ids are the check names that the `m` ruleset can require: keep
+  # them stable, and do not add a `name:` (it would rename the check).
   test:
-    name: Test
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -50,7 +51,6 @@ jobs:
   # Apps resolve the oldest versions our constraints allow when other packages
   # hold them back, so the SDK must also build and pass its tests with those.
   lowest-dependencies:
-    name: Test with lowest dependencies
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
