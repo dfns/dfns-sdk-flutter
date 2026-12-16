@@ -17,8 +17,9 @@ class DelegatedRegistration extends StatefulWidget {
 
 class _DelegatedRegistrationState extends State<DelegatedRegistration> {
   final passkeysSigner = PasskeysSigner(
-      relyingPartyId: PASSKEY_RELYING_PARTY_ID,
-      relyingPartyName: PASSKEY_RELYING_PARTY_NAME);
+    relyingPartyId: PASSKEY_RELYING_PARTY_ID,
+    relyingPartyName: PASSKEY_RELYING_PARTY_NAME,
+  );
 
   late TextEditingController _controller;
   String registrationResponse = '{}';
@@ -46,8 +47,9 @@ class _DelegatedRegistrationState extends State<DelegatedRegistration> {
     );
 
     setState(() {
-      registrationResponse =
-          getPrettyJSONString(jsonDecode(completeResponse.body));
+      registrationResponse = getPrettyJSONString(
+        jsonDecode(completeResponse.body),
+      );
     });
 
     widget.callback(_controller.text);
@@ -66,26 +68,27 @@ class _DelegatedRegistrationState extends State<DelegatedRegistration> {
                 padding: const EdgeInsets.only(bottom: 16),
                 child: Text(
                   'Delegated Registration',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge!
+                  style: Theme.of(context).textTheme.titleLarge!
                       .copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
               const Padding(
                 padding: EdgeInsets.only(bottom: 16),
                 child: Text(
-                    'For this tutorial, you will register a Dfns EndUser, and this is where the registration flow starts. However, in your final app, the flow may be different and the username might come from your internal system.'),
+                  'For this tutorial, you will register a Dfns EndUser, and this is where the registration flow starts. However, in your final app, the flow may be different and the username might come from your internal system.',
+                ),
               ),
               const Padding(
                 padding: EdgeInsets.only(bottom: 16),
                 child: Text(
-                    'After registration, the new end user will have an Ethereum testnet wallet and assigned the system permission, `DfnsDefaultEndUserAccess`, that grants the end user full access to their wallets.'),
+                  'After registration, the new end user will have an Ethereum testnet wallet and assigned the system permission, `DfnsDefaultEndUserAccess`, that grants the end user full access to their wallets.',
+                ),
               ),
               const Padding(
                 padding: EdgeInsets.only(bottom: 16),
                 child: Text(
-                    'Enter the email as the username you are registering, and hit the "Register EndUser" button.'),
+                  'Enter the email as the username you are registering, and hit the "Register EndUser" button.',
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
@@ -106,10 +109,11 @@ class _DelegatedRegistrationState extends State<DelegatedRegistration> {
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                      onPressed: () {
-                        _registerUser();
-                      },
-                      child: const Text('Register User')),
+                    onPressed: () {
+                      _registerUser();
+                    },
+                    child: const Text('Register User'),
+                  ),
                 ),
               ),
               Padding(
@@ -117,9 +121,7 @@ class _DelegatedRegistrationState extends State<DelegatedRegistration> {
                 child: SizedBox(
                   width: double.infinity,
                   child: DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: Colors.black,
-                    ),
+                    decoration: const BoxDecoration(color: Colors.black),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(

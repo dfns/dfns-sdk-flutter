@@ -1,5 +1,5 @@
 name: dfns_sdk_flutter_example
-description: "Dfns Flutter SDK Example"
+description: "DFNS Flutter SDK example app"
 publish_to: "none"
 
 homepage: https://dfns.co
@@ -17,7 +17,6 @@ dependencies:
   material_ui: 1.11.0
 
   http: ^1.2.1
-  json_annotation: ^4.9.0
   dfns_sdk_flutter:
     path: ../
     # version: 0.0.5

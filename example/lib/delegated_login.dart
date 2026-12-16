@@ -22,16 +22,10 @@ class LoginResponse {
   final String username;
   final String token;
 
-  LoginResponse(
-    this.username,
-    this.token,
-  );
+  LoginResponse(this.username, this.token);
 
   factory LoginResponse.fromJson(dynamic json) {
-    return LoginResponse(
-      json['username'] as String,
-      json['token'] as String,
-    );
+    return LoginResponse(json['username'] as String, json['token'] as String);
   }
 }
 
@@ -76,21 +70,21 @@ class _DelegatedLoginState extends State<DelegatedLogin> {
                 padding: const EdgeInsets.only(bottom: 16),
                 child: Text(
                   'Delegated Login',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge!
+                  style: Theme.of(context).textTheme.titleLarge!
                       .copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
               const Padding(
                 padding: EdgeInsets.only(bottom: 16),
                 child: Text(
-                    'For this tutorial, the delegated login flow is started on the client side by pressing the "Login EndUser" button. A request is sent to the server and a readonly auth token is returned in the response. This flow does not need users to sign with the WebAuthn credential.'),
+                  'For this tutorial, the delegated login flow is started on the client side by pressing the "Login EndUser" button. A request is sent to the server and a readonly auth token is returned in the response. This flow does not need users to sign with the WebAuthn credential.',
+                ),
               ),
               const Padding(
                 padding: EdgeInsets.only(bottom: 16),
                 child: Text(
-                    'This auth token is readonly and needs to be cached and passed along with all requests interacting with the Dfns API. To clearly demonstrate all the necessary components for each step, this example will cache the auth token in the application context and send it back with every sequently request to the server. You should however choose a more secure caching method.'),
+                  'This auth token is readonly and needs to be cached and passed along with all requests interacting with the Dfns API. To clearly demonstrate all the necessary components for each step, this example will cache the auth token in the application context and send it back with every sequently request to the server. You should however choose a more secure caching method.',
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
@@ -111,10 +105,11 @@ class _DelegatedLoginState extends State<DelegatedLogin> {
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                      onPressed: () {
-                        _loginUser();
-                      },
-                      child: const Text('Login EndUser')),
+                    onPressed: () {
+                      _loginUser();
+                    },
+                    child: const Text('Login EndUser'),
+                  ),
                 ),
               ),
               Padding(
@@ -122,9 +117,7 @@ class _DelegatedLoginState extends State<DelegatedLogin> {
                 child: SizedBox(
                   width: double.infinity,
                   child: DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: Colors.black,
-                    ),
+                    decoration: const BoxDecoration(color: Colors.black),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(

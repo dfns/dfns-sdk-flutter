@@ -8,10 +8,7 @@ import 'package:dfns_sdk_flutter_example/utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class Wallets extends StatefulWidget {
-  const Wallets({
-    super.key,
-    required this.token,
-  });
+  const Wallets({super.key, required this.token});
 
   final String token;
 
@@ -21,8 +18,9 @@ class Wallets extends StatefulWidget {
 
 class _WalletsState extends State<Wallets> {
   final passkeysSigner = PasskeysSigner(
-      relyingPartyId: PASSKEY_RELYING_PARTY_ID,
-      relyingPartyName: PASSKEY_RELYING_PARTY_NAME);
+    relyingPartyId: PASSKEY_RELYING_PARTY_ID,
+    relyingPartyName: PASSKEY_RELYING_PARTY_NAME,
+  );
 
   String walletId = '';
   String wallets = '';
@@ -32,9 +30,7 @@ class _WalletsState extends State<Wallets> {
   void getData() async {
     final resp = await getWallets(widget.token);
     final tempWallets = List<Wallet>.from(
-      jsonDecode(resp.body)['items'].map(
-        (e) => Wallet.fromJson(e),
-      ),
+      jsonDecode(resp.body)['items'].map((e) => Wallet.fromJson(e)),
     );
 
     setState(() {
@@ -95,25 +91,22 @@ class _WalletsState extends State<Wallets> {
                 padding: const EdgeInsets.only(bottom: 16),
                 child: Text(
                   'End User Wallets',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge!
+                  style: Theme.of(context).textTheme.titleLarge!
                       .copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
               const Padding(
                 padding: EdgeInsets.only(bottom: 16),
                 child: Text(
-                    'The Ethereum testnet wallet created for the end user during registration is listed below. Listing wallets only needs the readonly auth token. End users won\'t be prompted to use their WebAuthn credentials.'),
+                  'The Ethereum testnet wallet created for the end user during registration is listed below. Listing wallets only needs the readonly auth token. End users won\'t be prompted to use their WebAuthn credentials.',
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: SizedBox(
                   width: double.infinity,
                   child: DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: Colors.black,
-                    ),
+                    decoration: const BoxDecoration(color: Colors.black),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
@@ -127,12 +120,14 @@ class _WalletsState extends State<Wallets> {
               const Padding(
                 padding: EdgeInsets.only(bottom: 16),
                 child: Text(
-                    'Use wallets to broadcast transactions will require the end users to sign a challenge each time to authorize the action. For this tutorial, because new wallets do not have any native tokens to pay for gas fees, we won\'t be able to broadcast any transactions to chain. Instead, we will sign an arbitrary message that can be used as proof the end user is the owner of the private key secured by Dfns.'),
+                  'Use wallets to broadcast transactions will require the end users to sign a challenge each time to authorize the action. For this tutorial, because new wallets do not have any native tokens to pay for gas fees, we won\'t be able to broadcast any transactions to chain. Instead, we will sign an arbitrary message that can be used as proof the end user is the owner of the private key secured by Dfns.',
+                ),
               ),
               const Padding(
                 padding: EdgeInsets.only(bottom: 16),
                 child: Text(
-                    'Enter a message in the input box and press the "Sign Message" button. You will see a WebAuthn prompt asking for authorization to perform the action. Once granted, the tutorial makes a request to Dfns MPC signers and gets a signature hash. Optionally you can use etherscan to verify this signature hash matches the wallet address.'),
+                  'Enter a message in the input box and press the "Sign Message" button. You will see a WebAuthn prompt asking for authorization to perform the action. Once granted, the tutorial makes a request to Dfns MPC signers and gets a signature hash. Optionally you can use etherscan to verify this signature hash matches the wallet address.',
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
@@ -153,10 +148,11 @@ class _WalletsState extends State<Wallets> {
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                      onPressed: () {
-                        _signMessage();
-                      },
-                      child: const Text('Sign Message')),
+                    onPressed: () {
+                      _signMessage();
+                    },
+                    child: const Text('Sign Message'),
+                  ),
                 ),
               ),
               Padding(
@@ -164,9 +160,7 @@ class _WalletsState extends State<Wallets> {
                 child: SizedBox(
                   width: double.infinity,
                   child: DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: Colors.black,
-                    ),
+                    decoration: const BoxDecoration(color: Colors.black),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(

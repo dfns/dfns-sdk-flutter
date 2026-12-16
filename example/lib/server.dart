@@ -5,13 +5,9 @@ import 'package:dfns_sdk_flutter_example/constants.dart';
 import 'package:http/http.dart' as http;
 
 Future<UserRegistrationChallenge> registerInit(String username) async {
-  final res = await makeRequest('/register/init', {
-    'username': username,
-  });
+  final res = await makeRequest('/register/init', {'username': username});
 
-  return UserRegistrationChallenge.fromJson(
-    jsonDecode(res.body),
-  );
+  return UserRegistrationChallenge.fromJson(jsonDecode(res.body));
 }
 
 Future<http.Response> registerComplete(
@@ -19,49 +15,33 @@ Future<http.Response> registerComplete(
   String temporaryAuthenticationToken,
 ) {
   return makeRequest('/register/complete', {
-    'signedChallenge': {
-      'firstFactorCredential': fido2Attestation.toJson(),
-    },
+    'signedChallenge': {'firstFactorCredential': fido2Attestation.toJson()},
     'temporaryAuthenticationToken': temporaryAuthenticationToken,
   });
 }
 
 Future<http.Response> login(String username) async {
-  return makeRequest('/login', {
-    'username': username,
-  });
+  return makeRequest('/login', {'username': username});
 }
 
 class Wallet {
   final String id;
   final String network;
 
-  Wallet(
-    this.id,
-    this.network,
-  );
+  Wallet(this.id, this.network);
 
   factory Wallet.fromJson(dynamic json) {
-    return Wallet(
-      json['id'] as String,
-      json['network'] as String,
-    );
+    return Wallet(json['id'] as String, json['network'] as String);
   }
 
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'network': network,
-      };
+  Map<String, dynamic> toJson() => {'id': id, 'network': network};
 }
 
 class InitSignatureRequestBody {
   final String kind;
   final String message;
 
-  InitSignatureRequestBody(
-    this.kind,
-    this.message,
-  );
+  InitSignatureRequestBody(this.kind, this.message);
 
   factory InitSignatureRequestBody.fromJson(dynamic json) {
     return InitSignatureRequestBody(
@@ -70,20 +50,14 @@ class InitSignatureRequestBody {
     );
   }
 
-  Map<String, dynamic> toJson() => {
-        'kind': kind,
-        'message': message,
-      };
+  Map<String, dynamic> toJson() => {'kind': kind, 'message': message};
 }
 
 class InitSignatureResponse {
   final InitSignatureRequestBody requestBody;
   final UserActionChallenge challenge;
 
-  InitSignatureResponse(
-    this.requestBody,
-    this.challenge,
-  );
+  InitSignatureResponse(this.requestBody, this.challenge);
 
   factory InitSignatureResponse.fromJson(dynamic json) {
     return InitSignatureResponse(
@@ -108,9 +82,7 @@ Future<InitSignatureResponse> initSignature(
 }
 
 Future<http.Response> getWallets(String token) {
-  return makeRequest('/wallets/list', {
-    'authToken': token,
-  });
+  return makeRequest('/wallets/list', {'authToken': token});
 }
 
 Future<http.Response> completeSignature(
@@ -127,12 +99,31 @@ Future<http.Response> completeSignature(
   });
 }
 
-Future<http.Response> makeRequest(String path, Map<String, dynamic> body) {
-  return http.post(
+/// Thrown when the demo server answers with an error status.
+class ServerException implements Exception {
+  final String path;
+  final int statusCode;
+  final String body;
+
+  ServerException(this.path, this.statusCode, this.body);
+
+  @override
+  String toString() => 'POST $path failed with HTTP $statusCode: $body';
+}
+
+Future<http.Response> makeRequest(
+  String path,
+  Map<String, dynamic> body,
+) async {
+  final res = await http.post(
     Uri.parse("$SERVER_BASE_URL$path"),
     headers: <String, String>{
       'Content-Type': 'application/json; charset=UTF-8',
     },
     body: jsonEncode(body),
   );
+  if (res.statusCode < 200 || res.statusCode >= 300) {
+    throw ServerException(path, res.statusCode, res.body);
+  }
+  return res;
 }
