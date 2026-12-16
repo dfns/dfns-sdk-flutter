@@ -30,6 +30,7 @@ jobs:
   tag:
     name: Tag release
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     environment:
       name: m
       deployment: false

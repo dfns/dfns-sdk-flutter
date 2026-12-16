@@ -2,6 +2,8 @@ name: CI
 
 on:
   push:
+    branches:
+      - m
   pull_request:
 
 permissions:
@@ -9,10 +11,14 @@ permissions:
 
 jobs:
   test:
+    name: Test
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -21,6 +27,45 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test example/lib
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Analyze the example app
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter analyze
+
+      # Same checks as pub.dev runs before accepting an upload.
+      - name: Publish dry run
+        run: flutter pub publish --dry-run
+
+  # Apps resolve the oldest versions our constraints allow when other packages
+  # hold them back, so the SDK must also build and pass its tests with those.
+  lowest-dependencies:
+    name: Test with lowest dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+
+      - name: Resolve the lowest allowed versions
+        run: flutter pub downgrade
 
       - name: Analyze
         run: flutter analyze

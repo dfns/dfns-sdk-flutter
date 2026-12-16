@@ -1,7 +1,7 @@
 name: Publish to pub.dev
 
 # Publishes to pub.dev when a version tag (e.g. 1.0.0) is pushed, using pub.dev's
-# GitHub Actions automated publishing (OIDC — no long-lived credentials/secrets).
+# GitHub Actions automated publishing (OIDC, no long-lived credentials or secrets).
 # Version tags are created by release.yml when a version bump is merged to `m`.
 #
 # One-time setup on pub.dev (package Admin > Automated publishing):
@@ -21,6 +21,9 @@ jobs:
   publish:
     name: Publish
     runs-on: ubuntu-latest
+    # A publish takes a few minutes. Without a limit, a run that waits for input
+    # (for example a login prompt) only stops at GitHub's 6 hour job limit.
+    timeout-minutes: 15
     # pub.dev is configured to require this environment, and the environment
     # only accepts version tags, so publishing can't run from any other ref.
     environment: pub-dev
@@ -29,6 +32,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -38,7 +43,16 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # The pub client performs the OIDC token exchange automatically when
-      # `id-token: write` is granted, so no secrets are needed.
+      - name: Check the package
+        run: flutter pub publish --dry-run
+
+      # pub does not read the GitHub OIDC token by itself: without this step it
+      # asks for an interactive Google login and waits. setup-dart requests an
+      # OIDC token for https://pub.dev and registers it with `dart pub token add`,
+      # which `flutter pub publish` then uses. The token is short-lived, so this
+      # step runs right before publishing.
+      - name: Get a pub.dev token from GitHub OIDC
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+
       - name: Publish
         run: flutter pub publish --force
