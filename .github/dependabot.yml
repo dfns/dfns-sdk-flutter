@@ -1,0 +1,20 @@
+version: 2
+updates:
+  # The SDK's own dependencies use caret ranges, so apps can resolve them
+  # alongside their other packages. Dependabot only raises a lower bound when
+  # the new version falls outside the range.
+  - package-ecosystem: pub
+    directory: /
+    schedule:
+      interval: weekly
+    versioning-strategy: increase-if-necessary
+
+  - package-ecosystem: pub
+    directory: /example
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

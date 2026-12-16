@@ -3,17 +3,19 @@ name: Tag release
 # On every push to `m` (i.e. every merged PR), creates the version tag from
 # pubspec.yaml if it doesn't exist yet. That tag push then triggers publish.yml.
 #
-# The tag is created with the DFNS bot token, not GITHUB_TOKEN: events created
+# The tag is created with a GitHub App token, not GITHUB_TOKEN: events created
 # with GITHUB_TOKEN don't trigger other workflows, so publish.yml would never run.
+# The token is created for this run only and expires after an hour.
 #
 # One-time setup on GitHub:
+#   - A GitHub App installed on this repository with "Contents: read and write".
 #   - Environment `m` (Settings > Environments): "Selected branches and tags",
-#     branch rule `m`. Store the bot token as the environment secret
-#     DFNS_BOT_TOKEN (not as a repository secret), so only workflows running
-#     on `m` can read it.
+#     branch rule `m`. Store the app's client id as the environment variable
+#     APP_CLIENT_ID and its private key as the environment secret APP_PK (not
+#     at repository level), so only workflows running on `m` can use them.
 #   - Tag ruleset on [0-9]*.[0-9]*.[0-9]*: restrict creations, updates and
-#     deletions, bypassed only by the bot account (through a team or role it
-#     belongs to), so version tags can only come from this workflow.
+#     deletions, bypassed only by that GitHub App, so version tags can only
+#     come from this workflow.
 on:
   push:
     branches:
@@ -30,6 +32,7 @@ jobs:
   tag:
     name: Tag release
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     environment:
       name: m
       deployment: false
@@ -57,11 +60,20 @@ jobs:
             echo "create=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # Bot token so that the new tag triggers publish.yml.
+      # App token so that the new tag triggers publish.yml.
+      - name: Get a GitHub App token
+        if: steps.version.outputs.create == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PK }}
+          permission-contents: write
+
       - name: Create tag
         if: steps.version.outputs.create == 'true'
         env:
-          GH_TOKEN: ${{ secrets.DFNS_BOT_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/git/refs" \

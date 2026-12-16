@@ -59,26 +59,27 @@ class _MyHomePageState extends State<MyHomePage> {
                 /// Introduction
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: Text('Introduction',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge!
-                          .copyWith(fontWeight: FontWeight.bold)),
+                  child: Text(
+                    'Introduction',
+                    style: Theme.of(context).textTheme.titleLarge!
+                        .copyWith(fontWeight: FontWeight.bold),
+                  ),
                 ),
                 const Padding(
-                    padding: EdgeInsets.only(bottom: 16),
-                    child: Text(
-                      'This tutorial app demonstrates how to use Dfns SDK in the following configuration:\n\n\u2022You have a server and a web single page application.\n\u2022You are not a custodian, and your customers own their wallets.\n\u2022Your customers will use WebAuthn (preferred) or a key credential (discourage as it comes with security risks) credentials to authenticate with Dfns.\n\u2022Your client applications communicates with your server, and does not call the Dfns API directly.\n\u2022Your server communicates with the Dfns API using a service account.',
-                    )),
+                  padding: EdgeInsets.only(bottom: 16),
+                  child: Text(
+                    'This tutorial app demonstrates how to use Dfns SDK in the following configuration:\n\n\u2022You have a server and a web single page application.\n\u2022You are not a custodian, and your customers own their wallets.\n\u2022Your customers will use WebAuthn (preferred) or a key credential (discourage as it comes with security risks) credentials to authenticate with Dfns.\n\u2022Your client applications communicates with your server, and does not call the Dfns API directly.\n\u2022Your server communicates with the Dfns API using a service account.',
+                  ),
+                ),
 
                 /// Step 1
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: Text('Step 1 - Delegated Registration',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge!
-                          .copyWith(fontWeight: FontWeight.bold)),
+                  child: Text(
+                    'Step 1 - Delegated Registration',
+                    style: Theme.of(context).textTheme.titleLarge!
+                        .copyWith(fontWeight: FontWeight.bold),
+                  ),
                 ),
                 const Padding(
                   padding: EdgeInsets.only(bottom: 16),
@@ -91,30 +92,32 @@ class _MyHomePageState extends State<MyHomePage> {
                   child: SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  DelegatedRegistration(callback: (String s) {
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => DelegatedRegistration(
+                              callback: (String s) {
                                 setState(() {
                                   username = s;
                                 });
-                              }),
+                              },
                             ),
-                          );
-                        },
-                        child: const Text('Go to Delegated Registration')),
+                          ),
+                        );
+                      },
+                      child: const Text('Go to Delegated Registration'),
+                    ),
                   ),
                 ),
 
                 /// Step 2
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: Text('Step 2 - Delegated Login',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge!
-                          .copyWith(fontWeight: FontWeight.bold)),
+                  child: Text(
+                    'Step 2 - Delegated Login',
+                    style: Theme.of(context).textTheme.titleLarge!
+                        .copyWith(fontWeight: FontWeight.bold),
+                  ),
                 ),
                 const Padding(
                   padding: EdgeInsets.only(bottom: 16),
@@ -127,31 +130,33 @@ class _MyHomePageState extends State<MyHomePage> {
                   child: SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => DelegatedLogin(
-                                  username: username,
-                                  callback: (String s) {
-                                    setState(() {
-                                      token = s;
-                                    });
-                                  }),
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => DelegatedLogin(
+                              username: username,
+                              callback: (String s) {
+                                setState(() {
+                                  token = s;
+                                });
+                              },
                             ),
-                          );
-                        },
-                        child: const Text('Go to Delegated Login')),
+                          ),
+                        );
+                      },
+                      child: const Text('Go to Delegated Login'),
+                    ),
                   ),
                 ),
 
                 /// Step 3
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: Text('Step 3 - Wallets',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge!
-                          .copyWith(fontWeight: FontWeight.bold)),
+                  child: Text(
+                    'Step 3 - Wallets',
+                    style: Theme.of(context).textTheme.titleLarge!
+                        .copyWith(fontWeight: FontWeight.bold),
+                  ),
                 ),
                 const Padding(
                   padding: EdgeInsets.only(bottom: 16),
@@ -165,16 +170,15 @@ class _MyHomePageState extends State<MyHomePage> {
                     child: SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => Wallets(
-                                  token: token,
-                                ),
-                              ),
-                            );
-                          },
-                          child: const Text('Go to Wallets')),
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => Wallets(token: token),
+                            ),
+                          );
+                        },
+                        child: const Text('Go to Wallets'),
+                      ),
                     ),
                   ),
                 if (token.isEmpty)
@@ -183,9 +187,9 @@ class _MyHomePageState extends State<MyHomePage> {
                     child: Text('⚠️ You need to complete step 1 and 2 first'),
                   ),
                 const Padding(
-                    padding: EdgeInsets.only(bottom: 32),
-                    child: Text('---'),
-                  ),
+                  padding: EdgeInsets.only(bottom: 32),
+                  child: Text('---'),
+                ),
               ],
             ),
           ),

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `package:dfns_sdk_flutter/dfns_sdk_flutter.dart` exports the whole SDK in one import.
+- `PasskeysSigner` takes an optional `authenticator`, so apps can test their flows with a fake `PasskeyAuthenticator`.
+- `SupportedCredentialKinds2` is renamed `UserActionCredentialKind`. The old name still works and is deprecated.
+- The public API has documentation comments.
+- The SDK requires `passkeys` 2.13.0 or later. Older versions decode the user id as standard base64 on iOS, so registration could fail, and do not build on iOS with Flutter 3.35 and later.
+- The SDK no longer depends on `http` and `json_annotation`, which it did not use.
+
 ## 1.0.1
 
 - The assertion payload omits `userHandle` when the authenticator returns none, instead of sending `null` (the API types it as an optional string).

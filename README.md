@@ -1,9 +1,10 @@
-# Dfns Flutter SDK
+# DFNS Flutter SDK
 
-Welcome, builders 👋🔑 This repo holds Dfns Flutter SDK. Useful links:
+Sign DFNS API requests with passkeys from Flutter apps on iOS, Android and web. Useful links:
 
-- [Dfns Website](https://www.dfns.co)
-- [Dfns API Docs](https://docs.dfns.co)
+- [DFNS website](https://www.dfns.co)
+- [Flutter SDK guide](https://docs.dfns.co/sdks/frontend/flutter)
+- [DFNS API docs](https://docs.dfns.co)
 
 ## Requirements
 
@@ -18,24 +19,22 @@ Desktop platforms are not supported.
 
 ## Installation
 
-`flutter pub add dfns_sdk_flutter`
+```sh
+flutter pub add dfns_sdk_flutter
+```
 
-## Concepts
+```dart
+import 'package:dfns_sdk_flutter/dfns_sdk_flutter.dart';
+```
 
-### `PasskeysSigner`
+## How it works
 
-All state-changing requests made to the Dfns API need to be cryptographically signed by credentials
-registered with the User.
+All state-changing requests to the DFNS API must be signed by a credential registered with the user.
+More precisely, the user signs a "user action challenge" issued by DFNS, not the request itself.
+This signature proves that only authorized users can make the request. Without it, the API returns an Unauthorized error.
 
-> **Note:** To be more precise, it's not the request itself that needs to be signed, but rather a "
-> User Action Challenge" issued by Dfns. For simplicity, we refer to this process as "request
-> signing".
-
-This request signature serves as cryptographic proof that only authorized entities are making the
-request. Without it, the request would result in an Unauthorized error.
-While implementing a Flutter application your backend server will have to communicate with the DFNS API
-to retrieve this challenge and pass it to your application, `PasskeysSigner` will be used to
-register and authenticate a user.
+Your backend talks to the DFNS API: it gets the challenge, passes it to your app, and sends the signed result back to DFNS.
+In the app, `PasskeysSigner` creates the user's passkey and signs challenges with it.
 
 ```dart
 final passkeysSigner = PasskeysSigner(
@@ -44,21 +43,38 @@ final passkeysSigner = PasskeysSigner(
 );
 ```
 
-#### Create
+Use the root domain as the relying party id (`acme.com`, not `app.acme.com`), so the passkeys also work on its subdomains.
+The relying party must be allowed in your DFNS organization.
+
+### Register a user
+
+Your backend starts the registration (see [registration flows](https://docs.dfns.co/api-reference/auth/registration-flows)) and passes the `UserRegistrationChallenge` to the app:
 
 ```dart
-final fido2Attestation = await passkeysSigner.create(challenge);
+final attestation = await passkeysSigner.create(registrationChallenge);
+// Your backend completes the registration with the temporaryAuthenticationToken and:
+// {'firstFactorCredential': attestation.toJson()}
 ```
 
-#### Sign
+### Sign a user action
+
+Your backend creates a user action challenge for the request and passes the `UserActionChallenge` to the app.
+Wrap the signature in a `UserActionAssertion` before sending it back:
 
 ```dart
-final fido2Assertion = await passkeysSigner.sign(challenge);
+final assertion = await passkeysSigner.sign(userActionChallenge);
+final signedChallenge = UserActionAssertion(
+  userActionChallenge.challengeIdentifier,
+  assertion,
+);
+// Your backend sends signedChallenge.toJson() to DFNS to get the user action signature.
 ```
 
-## DfnsDemo
+### Testing
 
-A demo application using the SDK can be
-found [here](https://github.com/dfns/dfns-sdk-flutter/tree/m/example). This demo application is to be
-used in conjunction with
-the demo server in [delegated registration and login tutorial](https://github.com/dfns/dfns-sdk-ts/tree/m/examples/sdk/auth-delegated#mobile-frontend).
+`PasskeysSigner` takes an optional `authenticator`.
+Pass a fake `PasskeyAuthenticator` in tests to check your flows without the platform passkey prompt.
+
+## Example app
+
+The [example app](https://github.com/dfns/dfns-sdk-flutter/tree/m/example) runs with the demo server of the [delegated registration and login tutorial](https://github.com/dfns/dfns-sdk-ts/tree/m/examples/sdk/auth-delegated#mobile-frontend).

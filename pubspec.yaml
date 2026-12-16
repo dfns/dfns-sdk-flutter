@@ -1,27 +1,32 @@
 name: dfns_sdk_flutter
 description: "DFNS Flutter SDK: sign DFNS API user action challenges with passkeys on iOS, Android and web."
 repository: "https://github.com/dfns/dfns-sdk-flutter"
+issue_tracker: "https://github.com/dfns/dfns-sdk-flutter/issues"
+documentation: "https://docs.dfns.co/sdks/frontend/flutter"
+topics:
+  - passkeys
+  - webauthn
+  - fido2
+  - dfns
 
 version: 1.0.1
 
 environment:
+  # Dart 3.4 ships with Flutter 3.22.
   sdk: ">=3.4.1 <4.0.0"
-  flutter: ">=3.0.0"
+  flutter: ">=3.22.0"
 
 dependencies:
   flutter:
     sdk: flutter
 
-  http: ^1.2.1
-  json_annotation: ^4.9.0
-  passkeys: ^2.3.0
+  # 2.13.0 is the oldest release that decodes the user id as base64url on iOS
+  # (the SDK sends base64url) and that builds on iOS with Flutter 3.35 and later.
+  passkeys: ^2.13.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-
-flutter:
-  uses-material-design: true
 
 platforms:
   android:

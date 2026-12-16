@@ -246,9 +246,9 @@ void main() {
     });
   });
 
-  group('SupportedCredentialKinds2', () {
+  group('UserActionCredentialKind', () {
     test('fromJson parses fields', () {
-      final kind = SupportedCredentialKinds2.fromJson({
+      final kind = UserActionCredentialKind.fromJson({
         'kind': 'Fido2',
         'factor': 'first',
         'requiresSecondFactor': false,
