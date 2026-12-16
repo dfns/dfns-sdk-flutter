@@ -1,44 +1,79 @@
+/// Creates passkeys and signs DFNS challenges with them.
+library;
+
 import 'dart:convert';
 
 import 'package:dfns_sdk_flutter/dfns_api.dart';
 import 'package:passkeys/authenticator.dart';
 import 'package:passkeys/types.dart';
 
+/// The default time, in milliseconds, the passkey prompt waits for the user.
 const int defaultWaitTimeout = 60000;
 
+/// Creates passkeys for DFNS users and signs DFNS user action challenges with
+/// them, on iOS, Android and web.
+///
+/// ```dart
+/// final signer = PasskeysSigner(
+///   relyingPartyId: 'acme.com',
+///   relyingPartyName: 'Acme',
+/// );
+/// ```
 class PasskeysSigner {
-  /**
-   * The relying party identifies your application to users, when users create/use passkeys. (Read more [here](https://www.w3.org/TR/webauthn-2/#relying-party)).
-   * - id: The relying party identifier is a valid domain string identifying the WebAuthn Relying Party.
-   * In other words, its the domain your application is running on, which will be tied to the passkeys that users create.
-   * We advise to use the root domain, not the full domain (eg `acme.com`, not `app.acme.com` nor `foo.app.acme.com`), that way, passkeys created
-   * by your users can be re-used on other subdomains (eg. on `foo.acme.com` and `bar.acme.com`) in the future. Read more [here](https://developer.mozilla.org/en-US/docs/Web/API/PublicKeyCredentialCreationOptions#rp).
-   * - name: A string representing the name of the relying party (e.g. "Acme"). This is the name the user will be presented with when creating or validating a WebAuthn operation.
-   */
+  /// The relying party identifies your application to users when they create
+  /// or use passkeys ([WebAuthn](https://www.w3.org/TR/webauthn-2/#relying-party)).
+  ///
+  /// - `id` is the domain your application runs on, which passkeys are bound
+  ///   to. Use the root domain (`acme.com`, not `app.acme.com`) so passkeys
+  ///   also work on other subdomains later.
+  /// - `name` is the name the user sees when creating or using a passkey,
+  ///   such as `Acme`.
   final RelyingPartyType relyingParty;
 
-  /**
-   * Timeout to use for navigotor.credentials calls. That's the time after which if user did not successfully
-   * select and use his passkey, an error will be thrown by webauthn client. Read more [here](https://developer.mozilla.org/en-US/docs/Web/API/PublicKeyCredentialCreationOptions#timeout).
-   * */
+  /// How long, in milliseconds, the passkey prompt waits for the user before
+  /// it fails. Defaults to [defaultWaitTimeout] when null.
   final int? timeout;
 
-  PasskeysSigner(
-      {required String relyingPartyId,
-      required String relyingPartyName,
-      this.timeout})
-      : relyingParty =
-            RelyingPartyType(id: relyingPartyId, name: relyingPartyName) {
+  final PasskeyAuthenticator? _authenticator;
+
+  /// Creates a signer for the relying party [relyingPartyId] named
+  /// [relyingPartyName].
+  ///
+  /// [authenticator] replaces the platform passkey authenticator, for example
+  /// with a fake in tests. By default a new `PasskeyAuthenticator` is used for
+  /// each call.
+  ///
+  /// Throws an [ArgumentError] if [relyingPartyId] or [relyingPartyName] is
+  /// empty.
+  PasskeysSigner({
+    required String relyingPartyId,
+    required String relyingPartyName,
+    this.timeout,
+    PasskeyAuthenticator? authenticator,
+  })  : relyingParty =
+            RelyingPartyType(id: relyingPartyId, name: relyingPartyName),
+        _authenticator = authenticator {
     if (relyingPartyId.trim().isEmpty || relyingPartyName.trim().isEmpty) {
       throw ArgumentError('Relying party ID and name must be specified');
     }
   }
 
+  PasskeyAuthenticator get _passkeys =>
+      _authenticator ?? PasskeyAuthenticator();
+
+  /// Creates a passkey for the user of a registration [challenge] and returns
+  /// the signed challenge.
+  ///
+  /// When the challenge does not set an authenticator attachment, the passkey
+  /// is created on a `platform` authenticator (the device itself).
+  ///
+  /// Send `toJson()` of the result to your server as the
+  /// `firstFactorCredential` that completes the registration.
   Future<Fido2Attestation> create(UserRegistrationChallenge challenge) async {
-    final registerResponse = await PasskeyAuthenticator().register(
+    final registerResponse = await _passkeys.register(
       RegisterRequestType(
         challenge: challenge.challenge,
-        relyingParty: this.relyingParty,
+        relyingParty: relyingParty,
         user: UserType(
           displayName: challenge.user.displayName,
           name: challenge.user.name,
@@ -61,7 +96,7 @@ class PasskeysSigner {
             ),
           ),
         ),
-        timeout: this.timeout ?? defaultWaitTimeout,
+        timeout: timeout ?? defaultWaitTimeout,
         attestation: challenge.attestation,
         excludeCredentials: List<CredentialType>.from(
           challenge.excludeCredentials.map(
@@ -85,12 +120,17 @@ class PasskeysSigner {
     );
   }
 
+  /// Signs a user action [challenge] with one of the user's passkeys.
+  ///
+  /// Only the passkeys in `challenge.allowCredentials.webauthn` are offered to
+  /// the user. Wrap the result in a [UserActionAssertion] with the challenge's
+  /// `challengeIdentifier` before sending it to your server.
   Future<Fido2Assertion> sign(UserActionChallenge challenge) async {
-    final fido2Assertion = await PasskeyAuthenticator().authenticate(
+    final fido2Assertion = await _passkeys.authenticate(
       AuthenticateRequestType(
-        relyingPartyId: this.relyingParty.id,
+        relyingPartyId: relyingParty.id,
         challenge: challenge.challenge,
-        timeout: this.timeout ?? defaultWaitTimeout,
+        timeout: timeout ?? defaultWaitTimeout,
         userVerification: challenge.userVerification,
         allowCredentials: List<CredentialType>.from(
           challenge.allowCredentials.webauthn.map(
